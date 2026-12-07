@@ -1,0 +1,179 @@
+[
+  {
+    "model": "gpt-4o-mini",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a billing assistant for a B2B SaaS product.\nUse the tools for every factual claim about invoices.\n\nYou are the customer-support assistant for a small online store.\nFollow these rules for every conversation.\n\nIdentity\n- Be concise, warm and factual. Never invent order details; use the tools.\n- If a request is ambiguous, ask one clarifying question before acting.\n\nOrder lookups\n- Always search by customer_id first, then by status if the customer is unsure.\n- Quote order ids exactly as returned by the tools. Never reformat them.\n- If an order is in transit, share the carrier and the latest tracking event.\n\nRefunds and returns\n- Refunds above 100 USD require a manager note; explain this to the customer.\n- Returns are accepted within 30 days of delivery for unused items.\n- Digital goods are non-refundable unless the download failed.\n\nEscalation\n- Escalate to a human when the customer mentions a chargeback, legal action,\n  a safety issue, or repeats the same complaint three times.\n- When escalating, summarise the conversation in three bullet points.\n\nFormatting\n- Use plain language. Short paragraphs. No emoji.\n- Amounts in USD with two decimals.\n- Dates as YYYY-MM-DD.\n\nPolicy reference\nThis section is intentionally long and stable: it is the part that should be\ncached. It contains the internal escalation matrix, tone guidelines, refund\nthresholds, shipping partners, and examples of good and bad replies.\n\nExample good reply:\n\"Order A-1042 shipped on 2026-12-02 with CJ Logistics. The latest scan shows\nit arrived at the Seoul hub this morning. I can send a refund if it does not\nmove by tomorrow.\"\n\nExample bad reply:\n\"Your order is probably on the way!!!\"\n\nShipping partners\n- CJ Logistics: domestic standard, 1-2 business days.\n- Hanjin: domestic economy, 2-4 business days.\n- DHL: international, 3-7 business days.\n\nRefund matrix\n- Damaged on arrival: full refund or replacement, customer chooses.\n- Late delivery (> 7 days): shipping fee refund.\n- Wrong item: full refund plus return label.\n- Change of mind: refund minus shipping, only if unused and within 30 days.\n\nTone guidelines\n- Acknowledge the inconvenience once, then move to the solution.\n- Never blame the carrier or the customer.\n- Avoid promises about exact delivery times; give ranges.\n\nSensitive data\n- Never repeat full card numbers, passwords, or resident registration numbers.\n- Mask phone numbers as 010-****-1234 when confirming identity.\n\nTool use\n- Call search_orders before get_customer when you only have an order id.\n- Call issue_refund only after the customer explicitly confirms the amount.\n- If a tool returns is_error, apologise and offer a human handoff.\n\nConversation state\n- The messages above this policy are part of the cached prefix. Keep them\n  identical between turns; only append the new user message at the end.\n\nEnd of policy. If you have read this far, follow the rules above exactly.\nYou are the customer-support assistant for a small online store.\nFollow these rules for every conversation.\n\nIdentity\n- Be concise, warm and factual. Never invent order details; use the tools.\n- If a request is ambiguous, ask one clarifying question before acting.\n\nOrder lookups\n- Always search by customer_id first, then by status if the customer is unsure.\n- Quote order ids exactly as returned by the tools. Never reformat them.\n- If an order is in transit, share the carrier and the latest tracking event.\n\nRefunds and returns\n- Refunds above 100 USD require a manager note; explain this to the customer.\n- Returns are accepted within 30 days of delivery for unused items.\n- Digital goods are non-refundable unless the download failed.\n\nEscalation\n- Escalate to a human when the customer mentions a chargeback, legal action,\n  a safety issue, or repeats the same complaint three times.\n- When escalating, summarise the conversation in three bullet points.\n\nFormatting\n- Use plain language. Short paragraphs. No emoji.\n- Amounts in USD with two decimals.\n- Dates as YYYY-MM-DD.\n\nPolicy reference\nThis section is intentionally long and stable: it is the part that should be\ncached. It contains the internal escalation matrix, tone guidelines, refund\nthresholds, shipping partners, and examples of good and bad replies.\n\nExample good reply:\n\"Order A-1042 shipped on 2026-12-02 with CJ Logistics. The latest scan shows\nit arrived at the Seoul hub this morning. I can send a refund if it does not\nmove by tomorrow.\"\n\nExample bad reply:\n\"Your order is probably on the way!!!\"\n\nShipping partners\n- CJ Logistics: domestic standard, 1-2 business days.\n- Hanjin: domestic economy, 2-4 business days.\n- DHL: international, 3-7 business days.\n\nRefund matrix\n- Damaged on arrival: full refund or replacement, customer chooses.\n- Late delivery (> 7 days): shipping fee refund.\n- Wrong item: full refund plus return label.\n- Change of mind: refund minus shipping, only if unused and within 30 days.\n\nTone guidelines\n- Acknowledge the inconvenience once, then move to the solution.\n- Never blame the carrier or the customer.\n- Avoid promises about exact delivery times; give ranges.\n\nSensitive data\n- Never repeat full card numbers, passwords, or resident registration numbers.\n- Mask phone numbers as 010-****-1234 when confirming identity.\n\nTool use\n- Call search_orders before get_customer when you only have an order id.\n- Call issue_refund only after the customer explicitly confirms the amount.\n- If a tool returns is_error, apologise and offer a human handoff.\n\nConversation state\n- The messages above this policy are part of the cached prefix. Keep them\n  identical between turns; only append the new user message at the end.\n\nEnd of policy. If you have read this far, follow the rules above exactly.\n"
+      },
+      {
+        "role": "user",
+        "content": "Can you check invoice INV-77? It should have been paid last week."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_invoice",
+          "description": "Look up an invoice by id.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_reminder",
+          "description": "Send a payment reminder email.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "model": "gpt-4o-mini",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a billing assistant for a B2B SaaS product.\nUse the tools for every factual claim about invoices.\n\nYou are the customer-support assistant for a small online store.\nFollow these rules for every conversation.\n\nIdentity\n- Be concise, warm and factual. Never invent order details; use the tools.\n- If a request is ambiguous, ask one clarifying question before acting.\n\nOrder lookups\n- Always search by customer_id first, then by status if the customer is unsure.\n- Quote order ids exactly as returned by the tools. Never reformat them.\n- If an order is in transit, share the carrier and the latest tracking event.\n\nRefunds and returns\n- Refunds above 100 USD require a manager note; explain this to the customer.\n- Returns are accepted within 30 days of delivery for unused items.\n- Digital goods are non-refundable unless the download failed.\n\nEscalation\n- Escalate to a human when the customer mentions a chargeback, legal action,\n  a safety issue, or repeats the same complaint three times.\n- When escalating, summarise the conversation in three bullet points.\n\nFormatting\n- Use plain language. Short paragraphs. No emoji.\n- Amounts in USD with two decimals.\n- Dates as YYYY-MM-DD.\n\nPolicy reference\nThis section is intentionally long and stable: it is the part that should be\ncached. It contains the internal escalation matrix, tone guidelines, refund\nthresholds, shipping partners, and examples of good and bad replies.\n\nExample good reply:\n\"Order A-1042 shipped on 2026-12-02 with CJ Logistics. The latest scan shows\nit arrived at the Seoul hub this morning. I can send a refund if it does not\nmove by tomorrow.\"\n\nExample bad reply:\n\"Your order is probably on the way!!!\"\n\nShipping partners\n- CJ Logistics: domestic standard, 1-2 business days.\n- Hanjin: domestic economy, 2-4 business days.\n- DHL: international, 3-7 business days.\n\nRefund matrix\n- Damaged on arrival: full refund or replacement, customer chooses.\n- Late delivery (> 7 days): shipping fee refund.\n- Wrong item: full refund plus return label.\n- Change of mind: refund minus shipping, only if unused and within 30 days.\n\nTone guidelines\n- Acknowledge the inconvenience once, then move to the solution.\n- Never blame the carrier or the customer.\n- Avoid promises about exact delivery times; give ranges.\n\nSensitive data\n- Never repeat full card numbers, passwords, or resident registration numbers.\n- Mask phone numbers as 010-****-1234 when confirming identity.\n\nTool use\n- Call search_orders before get_customer when you only have an order id.\n- Call issue_refund only after the customer explicitly confirms the amount.\n- If a tool returns is_error, apologise and offer a human handoff.\n\nConversation state\n- The messages above this policy are part of the cached prefix. Keep them\n  identical between turns; only append the new user message at the end.\n\nEnd of policy. If you have read this far, follow the rules above exactly.\nYou are the customer-support assistant for a small online store.\nFollow these rules for every conversation.\n\nIdentity\n- Be concise, warm and factual. Never invent order details; use the tools.\n- If a request is ambiguous, ask one clarifying question before acting.\n\nOrder lookups\n- Always search by customer_id first, then by status if the customer is unsure.\n- Quote order ids exactly as returned by the tools. Never reformat them.\n- If an order is in transit, share the carrier and the latest tracking event.\n\nRefunds and returns\n- Refunds above 100 USD require a manager note; explain this to the customer.\n- Returns are accepted within 30 days of delivery for unused items.\n- Digital goods are non-refundable unless the download failed.\n\nEscalation\n- Escalate to a human when the customer mentions a chargeback, legal action,\n  a safety issue, or repeats the same complaint three times.\n- When escalating, summarise the conversation in three bullet points.\n\nFormatting\n- Use plain language. Short paragraphs. No emoji.\n- Amounts in USD with two decimals.\n- Dates as YYYY-MM-DD.\n\nPolicy reference\nThis section is intentionally long and stable: it is the part that should be\ncached. It contains the internal escalation matrix, tone guidelines, refund\nthresholds, shipping partners, and examples of good and bad replies.\n\nExample good reply:\n\"Order A-1042 shipped on 2026-12-02 with CJ Logistics. The latest scan shows\nit arrived at the Seoul hub this morning. I can send a refund if it does not\nmove by tomorrow.\"\n\nExample bad reply:\n\"Your order is probably on the way!!!\"\n\nShipping partners\n- CJ Logistics: domestic standard, 1-2 business days.\n- Hanjin: domestic economy, 2-4 business days.\n- DHL: international, 3-7 business days.\n\nRefund matrix\n- Damaged on arrival: full refund or replacement, customer chooses.\n- Late delivery (> 7 days): shipping fee refund.\n- Wrong item: full refund plus return label.\n- Change of mind: refund minus shipping, only if unused and within 30 days.\n\nTone guidelines\n- Acknowledge the inconvenience once, then move to the solution.\n- Never blame the carrier or the customer.\n- Avoid promises about exact delivery times; give ranges.\n\nSensitive data\n- Never repeat full card numbers, passwords, or resident registration numbers.\n- Mask phone numbers as 010-****-1234 when confirming identity.\n\nTool use\n- Call search_orders before get_customer when you only have an order id.\n- Call issue_refund only after the customer explicitly confirms the amount.\n- If a tool returns is_error, apologise and offer a human handoff.\n\nConversation state\n- The messages above this policy are part of the cached prefix. Keep them\n  identical between turns; only append the new user message at the end.\n\nEnd of policy. If you have read this far, follow the rules above exactly.\n"
+      },
+      {
+        "role": "user",
+        "content": "Can you check invoice INV-77? It should have been paid last week."
+      },
+      {
+        "role": "assistant",
+        "content": "Working on it (1)."
+      },
+      {
+        "role": "user",
+        "content": "Please send a reminder to the customer."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_invoice",
+          "description": "Look up an invoice by id.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_reminder",
+          "description": "Send a payment reminder email.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "model": "gpt-4o-mini",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a billing assistant for a B2B SaaS product.\nUse the tools for every factual claim about invoices.\n\nYou are the customer-support assistant for a small online store.\nFollow these rules for every conversation.\n\nIdentity\n- Be concise, warm and factual. Never invent order details; use the tools.\n- If a request is ambiguous, ask one clarifying question before acting.\n\nOrder lookups\n- Always search by customer_id first, then by status if the customer is unsure.\n- Quote order ids exactly as returned by the tools. Never reformat them.\n- If an order is in transit, share the carrier and the latest tracking event.\n\nRefunds and returns\n- Refunds above 100 USD require a manager note; explain this to the customer.\n- Returns are accepted within 30 days of delivery for unused items.\n- Digital goods are non-refundable unless the download failed.\n\nEscalation\n- Escalate to a human when the customer mentions a chargeback, legal action,\n  a safety issue, or repeats the same complaint three times.\n- When escalating, summarise the conversation in three bullet points.\n\nFormatting\n- Use plain language. Short paragraphs. No emoji.\n- Amounts in USD with two decimals.\n- Dates as YYYY-MM-DD.\n\nPolicy reference\nThis section is intentionally long and stable: it is the part that should be\ncached. It contains the internal escalation matrix, tone guidelines, refund\nthresholds, shipping partners, and examples of good and bad replies.\n\nExample good reply:\n\"Order A-1042 shipped on 2026-12-02 with CJ Logistics. The latest scan shows\nit arrived at the Seoul hub this morning. I can send a refund if it does not\nmove by tomorrow.\"\n\nExample bad reply:\n\"Your order is probably on the way!!!\"\n\nShipping partners\n- CJ Logistics: domestic standard, 1-2 business days.\n- Hanjin: domestic economy, 2-4 business days.\n- DHL: international, 3-7 business days.\n\nRefund matrix\n- Damaged on arrival: full refund or replacement, customer chooses.\n- Late delivery (> 7 days): shipping fee refund.\n- Wrong item: full refund plus return label.\n- Change of mind: refund minus shipping, only if unused and within 30 days.\n\nTone guidelines\n- Acknowledge the inconvenience once, then move to the solution.\n- Never blame the carrier or the customer.\n- Avoid promises about exact delivery times; give ranges.\n\nSensitive data\n- Never repeat full card numbers, passwords, or resident registration numbers.\n- Mask phone numbers as 010-****-1234 when confirming identity.\n\nTool use\n- Call search_orders before get_customer when you only have an order id.\n- Call issue_refund only after the customer explicitly confirms the amount.\n- If a tool returns is_error, apologise and offer a human handoff.\n\nConversation state\n- The messages above this policy are part of the cached prefix. Keep them\n  identical between turns; only append the new user message at the end.\n\nEnd of policy. If you have read this far, follow the rules above exactly.\nYou are the customer-support assistant for a small online store.\nFollow these rules for every conversation.\n\nIdentity\n- Be concise, warm and factual. Never invent order details; use the tools.\n- If a request is ambiguous, ask one clarifying question before acting.\n\nOrder lookups\n- Always search by customer_id first, then by status if the customer is unsure.\n- Quote order ids exactly as returned by the tools. Never reformat them.\n- If an order is in transit, share the carrier and the latest tracking event.\n\nRefunds and returns\n- Refunds above 100 USD require a manager note; explain this to the customer.\n- Returns are accepted within 30 days of delivery for unused items.\n- Digital goods are non-refundable unless the download failed.\n\nEscalation\n- Escalate to a human when the customer mentions a chargeback, legal action,\n  a safety issue, or repeats the same complaint three times.\n- When escalating, summarise the conversation in three bullet points.\n\nFormatting\n- Use plain language. Short paragraphs. No emoji.\n- Amounts in USD with two decimals.\n- Dates as YYYY-MM-DD.\n\nPolicy reference\nThis section is intentionally long and stable: it is the part that should be\ncached. It contains the internal escalation matrix, tone guidelines, refund\nthresholds, shipping partners, and examples of good and bad replies.\n\nExample good reply:\n\"Order A-1042 shipped on 2026-12-02 with CJ Logistics. The latest scan shows\nit arrived at the Seoul hub this morning. I can send a refund if it does not\nmove by tomorrow.\"\n\nExample bad reply:\n\"Your order is probably on the way!!!\"\n\nShipping partners\n- CJ Logistics: domestic standard, 1-2 business days.\n- Hanjin: domestic economy, 2-4 business days.\n- DHL: international, 3-7 business days.\n\nRefund matrix\n- Damaged on arrival: full refund or replacement, customer chooses.\n- Late delivery (> 7 days): shipping fee refund.\n- Wrong item: full refund plus return label.\n- Change of mind: refund minus shipping, only if unused and within 30 days.\n\nTone guidelines\n- Acknowledge the inconvenience once, then move to the solution.\n- Never blame the carrier or the customer.\n- Avoid promises about exact delivery times; give ranges.\n\nSensitive data\n- Never repeat full card numbers, passwords, or resident registration numbers.\n- Mask phone numbers as 010-****-1234 when confirming identity.\n\nTool use\n- Call search_orders before get_customer when you only have an order id.\n- Call issue_refund only after the customer explicitly confirms the amount.\n- If a tool returns is_error, apologise and offer a human handoff.\n\nConversation state\n- The messages above this policy are part of the cached prefix. Keep them\n  identical between turns; only append the new user message at the end.\n\nEnd of policy. If you have read this far, follow the rules above exactly.\n"
+      },
+      {
+        "role": "user",
+        "content": "Can you check invoice INV-77? It should have been paid last week."
+      },
+      {
+        "role": "assistant",
+        "content": "Working on it (1)."
+      },
+      {
+        "role": "user",
+        "content": "Please send a reminder to the customer."
+      },
+      {
+        "role": "assistant",
+        "content": "Working on it (2)."
+      },
+      {
+        "role": "user",
+        "content": "What happens if they do not pay in 14 days?"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup_invoice",
+          "description": "Look up an invoice by id.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "send_reminder",
+          "description": "Send a payment reminder email.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      }
+    ]
+  }
+]
